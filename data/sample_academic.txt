@@ -1,0 +1,126 @@
+# Introduction to RAG Systems
+
+## Abstract
+
+Retrieval-Augmented Generation (RAG) combines information retrieval with language model generation to produce accurate, grounded responses. This paper examines the architecture, implementation, and evaluation of RAG systems.
+
+## Background
+
+Traditional language models suffer from hallucination - generating plausible but incorrect information. RAG addresses this by:
+
+1. Retrieving relevant documents from a knowledge base
+2. Using retrieved content as context for generation
+3. Citing sources to enable verification
+
+## Architecture
+
+### Components
+
+**Document Store**: Vector database containing embedded documents
+- FAISS: Fast, local, but not distributed
+- Pinecone: Managed, scalable, but requires API
+- Qdrant: Self-hosted or managed, good balance
+
+**Embedding Model**: Converts text to dense vectors
+- Sentence-BERT: Free, good quality
+- OpenAI text-embedding-3-small: Best quality, paid
+- Ollama nomic-embed-text: Free, local
+
+**Language Model**: Generates final response
+- GPT-3.5-turbo: Fast, affordable
+- GPT-4: Highest quality, expensive
+- Llama 3.1: Free, local, good quality
+
+### Workflow
+
+1. User submits query
+2. Query embedded into vector
+3. Vector search finds similar documents
+4. Top-k documents retrieved
+5. Documents + query sent to LLM
+6. LLM generates grounded response
+
+## Evaluation Metrics
+
+### Retrieval Quality
+
+**Recall@K**: Percentage of relevant documents in top-k
+- K=1: Fast but may miss context
+- K=3: Good balance
+- K=5: Better recall, higher cost
+
+**Precision**: Percentage of retrieved docs that are relevant
+- Low precision = irrelevant context confuses LLM
+- High precision = focused, accurate answers
+
+**MRR (Mean Reciprocal Rank)**: Average rank of first relevant result
+- MRR=1.0: First result always relevant
+- MRR=0.5: First result relevant half the time
+
+### Generation Quality
+
+**Groundedness**: Response contains only info from context
+- Measured by human evaluation
+- Critical for factual domains
+
+**Citation Accuracy**: Sources cited are actually used
+- Check if cited chunks appear in response
+- Verify chunk IDs are correct
+
+### System Performance
+
+**Latency**: End-to-end response time
+- Embedding: 100-500ms
+- Retrieval: 10-100ms  
+- Generation: 1-10s (depends on LLM)
+- Target: <2s for 95th percentile
+
+**Cost**: Per-query expenses
+- Embedding: $0.00002 (OpenAI)
+- Generation: $0.0003 (GPT-3.5)
+- Total: ~$0.0003/query
+
+## Challenges
+
+### Cross-Document Reasoning
+
+RAG retrieves chunks, not relationships. Cannot answer:
+- "List all services that depend on API X"
+- "Compare versions 1.0 and 2.0"
+
+**Solution**: Graph-based retrieval or multi-step reasoning
+
+### Chunking Boundaries
+
+Important context may span chunks:
+- Function split from its docstring
+- List items separated
+- Cross-references broken
+
+**Solution**: Overlapping chunks, semantic chunking
+
+### Stale Information
+
+Documents may be outdated:
+- API endpoints change
+- Features deprecated
+- New versions released
+
+**Solution**: Version tagging, timestamp filtering
+
+## Future Directions
+
+1. **Hybrid Search**: Combine vector + keyword search
+2. **Multi-Modal**: Handle images, tables, code
+3. **Active Learning**: Improve from user feedback
+4. **Personalization**: Adapt to user preferences
+
+## Conclusion
+
+RAG systems significantly improve LLM accuracy for knowledge-intensive tasks. Key factors for success:
+- High-quality embeddings
+- Effective chunking strategy
+- Relevant retrieval (recall + precision)
+- Grounded generation
+
+Implementation requires balancing quality, latency, and cost based on use case requirements.

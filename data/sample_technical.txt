@@ -1,0 +1,106 @@
+# API Documentation v2.0
+
+## Authentication
+
+All API requests require authentication using an API key. Include your API key in the `X-API-Key` header:
+
+```bash
+curl -H "X-API-Key: rag_your_key_here" https://api.example.com/endpoint
+```
+
+If you receive a 401 Unauthorized error, verify:
+- Your API key is valid
+- The key hasn't expired
+- You have the correct permissions
+
+## Endpoints
+
+### POST /api/chat
+Submit a question to the RAG system.
+
+Request:
+```json
+{
+  "question": "How do I deploy?",
+  "session_id": "optional_session_uuid"
+}
+```
+
+Response:
+```json
+{
+  "answer": "To deploy the system...",
+  "sources": [...],
+  "confidence": "high"
+}
+```
+
+### POST /api/upload
+Upload a document for indexing.
+
+Request: Multipart form with `file` field
+Response: Document metadata and chunk count
+
+### Rate Limits
+- Free tier: 10 requests/minute
+- Pro tier: 100 requests/minute
+
+## Deployment
+
+### Docker Deployment
+
+1. Build the image:
+```bash
+docker build -t rag-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 \
+  -e LLM_PROVIDER=ollama \
+  -e DATABASE_URL=sqlite:///./data/app.db \
+  rag-system
+```
+
+3. Verify deployment:
+```bash
+curl http://localhost:8000/health
+```
+
+### Environment Variables
+
+Required:
+- `LLM_PROVIDER`: ollama, openai, or anthropic
+- `LLM_MODEL`: Model name (e.g., llama3.1:8b)
+- `DATABASE_URL`: Database connection string
+
+Optional:
+- `RATE_LIMIT_PER_MINUTE`: Default 10
+- `CHUNK_SIZE`: Default 500
+- `LOG_LEVEL`: Default INFO
+
+## Troubleshooting
+
+### Connection Errors
+**Symptom**: Cannot connect to API
+
+**Solutions**:
+- Verify server is running: `curl localhost:8000/health`
+- Check firewall rules
+- Ensure correct port (default 8000)
+
+### Slow Responses
+**Symptom**: Queries take >10 seconds
+
+**Solutions**:
+- Switch from Ollama to OpenAI for faster responses
+- Reduce CHUNK_SIZE in config
+- Decrease TOP_K_RESULTS
+
+### Out of Memory
+**Symptom**: Server crashes with OOM error
+
+**Solutions**:
+- Reduce number of documents
+- Use smaller embedding model
+- Increase server RAM
